@@ -17,7 +17,14 @@ function requireTermParam(req, res) {
   return term;
 }
 
-export function createApiRouter({ sessionStore, requireSession, ucClient, visitStore }) {
+export function createApiRouter({
+  sessionStore,
+  requireSession,
+  ucClient,
+  visitStore,
+  sessionLimits = [],
+  shouldCountVisit = () => true,
+}) {
   const router = Router();
 
   router.get('/health', (_req, res) => {
@@ -35,8 +42,9 @@ export function createApiRouter({ sessionStore, requireSession, ucClient, visitS
 
   router.post(
     '/visits',
-    asyncRoute(async (_req, res) => {
-      const count = await visitStore.increment();
+    asyncRoute(async (req, res) => {
+      // Refresh-spamming (or a curl loop) gets the current count back instead of pumping the counter.
+      const count = shouldCountVisit(req) ? await visitStore.increment() : await visitStore.getCount();
       res.json({ count });
     })
   );
@@ -47,9 +55,9 @@ export function createApiRouter({ sessionStore, requireSession, ucClient, visitS
     res.json({ token, expiresInMs: sessionStore.ttlMs, anonymous: true });
   });
 
-  router.post('/session', handleCreateSession);
+  router.post('/session', ...sessionLimits, handleCreateSession);
   // Backward-compatible alias for older clients; still strictly anonymous, zero UC credentials.
-  router.post('/login', handleCreateSession);
+  router.post('/login', ...sessionLimits, handleCreateSession);
 
   router.get(
     '/search',

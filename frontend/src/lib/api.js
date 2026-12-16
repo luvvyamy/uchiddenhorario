@@ -2,6 +2,7 @@ import { DAY_KEYS_BY_BANNER_INDEX } from './days.js';
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:8787';
 const SESSION_EXPIRED_MSG = 'Tu sesión de búsqueda expiró, se creará una nueva.';
+const RATE_LIMITED_MSG = 'Demasiadas solicitudes seguidas, espera un poquito y vuelve a intentar.';
 
 const SCALAR_FILTER_KEYS = [
   'subject',
@@ -28,6 +29,9 @@ export async function createAnonymousSession({ signal } = {}) {
     signal,
   });
 
+  if (res.status === 429) {
+    throw new Error(RATE_LIMITED_MSG);
+  }
   if (!res.ok) {
     throw new Error(`Anonymous session failed (${res.status})`);
   }
@@ -56,6 +60,9 @@ function authedGet(path, token, signal) {
 async function parseJsonOrThrow(res) {
   if (res.status === 401) {
     throw new AuthExpiredError(SESSION_EXPIRED_MSG);
+  }
+  if (res.status === 429) {
+    throw new Error(RATE_LIMITED_MSG);
   }
   if (!res.ok) {
     throw new Error(`Request failed (${res.status})`);

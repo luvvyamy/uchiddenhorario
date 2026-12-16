@@ -6,10 +6,15 @@ import { createVisitStore } from './visitStore.js';
 import { createUcClient } from './uc/client.js';
 import { createRequireSession } from './middleware/requireSession.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import { securityHeaders } from './middleware/securityHeaders.js';
+import { createClientIpResolver } from './middleware/clientIp.js';
+import { createRateLimiter, rateLimit } from './middleware/rateLimit.js';
 import { createApiRouter } from './routes/api.js';
 
 export function createApp(config, deps = {}) {
   const app = express();
+  // No free stack fingerprint for the scanners.
+  app.disable('x-powered-by');
 
   const sessionStore =
     deps.sessionStore ??
@@ -33,6 +38,17 @@ export function createApp(config, deps = {}) {
     });
 
   const requireSession = createRequireSession(sessionStore);
+  const clientIp = createClientIpResolver(config.clientIpHeader);
+  const limits = config.rateLimits;
+  const limiters = {
+    api: createRateLimiter(limits.api),
+    session: createRateLimiter(limits.session),
+    sessionGlobal: createRateLimiter(limits.sessionGlobal),
+    visits: createRateLimiter(limits.visits),
+  };
+  const slowDown = 'Demasiadas solicitudes seguidas, espera un poquito y vuelve a intentar.';
+
+  app.use(securityHeaders);
 
   app.use(
     cors({
@@ -40,7 +56,7 @@ export function createApp(config, deps = {}) {
         if (
           !origin ||
           config.allowedOrigins.includes(origin) ||
-          config.localDevOriginPattern.test(origin)
+          (config.allowLocalDevOrigins && config.localDevOriginPattern.test(origin))
         ) {
           return callback(null, true);
         }
@@ -50,7 +66,26 @@ export function createApp(config, deps = {}) {
   );
 
   app.use(express.json());
-  app.use('/api', createApiRouter({ sessionStore, requireSession, ucClient, visitStore }));
+  const apiLimit = rateLimit(limiters.api, { keyFn: clientIp, message: slowDown });
+  app.use(
+    '/api',
+    // /api/health stays unlimited so the Docker healthcheck never gets 429'd
+    (req, res, next) => (req.path === '/health' ? next() : apiLimit(req, res, next))
+  );
+  app.use(
+    '/api',
+    createApiRouter({
+      sessionStore,
+      requireSession,
+      ucClient,
+      visitStore,
+      sessionLimits: [
+        rateLimit(limiters.session, { keyFn: clientIp, message: slowDown }),
+        rateLimit(limiters.sessionGlobal, { keyFn: () => 'everyone', message: slowDown }),
+      ],
+      shouldCountVisit: (req) => limiters.visits.hit(clientIp(req)).allowed,
+    })
+  );
 
   // Prod bestie mode: one container serves the built Vite shrine AND the API on the same origin.
   if (config.staticDir) {

@@ -8,6 +8,7 @@ services:
       - "127.0.0.1:4900:8787" # only Caddy talks to it
     environment:
       CORS_ORIGIN: https://hiddenhorario.luvvyamy.com
+      CLIENT_IP_HEADER: x-real-ip # Caddy sets it to the real visitor IP (deploy/Caddyfile), used for rate limits
     volumes:
       - data:/data # the global visits counter lives here bestie
     read_only: true

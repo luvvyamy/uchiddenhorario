@@ -46,7 +46,7 @@ echo "deploying $tag (was: ${current:-none})"
 if up "$tag"; then
   echo "$tag" > current-tag
   echo "live: $tag"
-  # keep the live image and the one before it, drop older hiddenhorario images (the disk is tight)
+  # keep the live image and the one before it, drop older hiddenhorario images so they don't pile up
   keep="$tag ${current:-}"
   docker image ls "$IMAGE" --format '{{.Tag}}' | while read -r t; do
     [[ " $keep " == *" $t "* || "$t" == "latest" ]] || docker image rm -f "$IMAGE:$t" >/dev/null 2>&1 || true

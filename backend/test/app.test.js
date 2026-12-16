@@ -121,3 +121,65 @@ test('With STATIC_DIR set, the app serves the built frontend + SPA fallback with
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('Hardening: security headers, no x-powered-by, rate limits, spam-proof visits, prod CORS', async () => {
+  const mockUcClient = {
+    async createAnonymousUcSession() {
+      return { cookies: {}, jsessionId: 'mock-id', uniqueSessionId: 'nwsef-mock' };
+    },
+  };
+
+  const base = loadConfig({ NODE_ENV: 'production', CORS_ORIGIN: 'https://shrine.example', CLIENT_IP_HEADER: 'x-real-ip' });
+  const config = {
+    ...base,
+    sessionSweepIntervalMs: 0,
+    visitsFilePath: null,
+    rateLimits: {
+      ...base.rateLimits,
+      session: { windowMs: 60_000, max: 2 },
+      sessionGlobal: { windowMs: 60_000, max: 3 },
+    },
+  };
+  const { app, sessionStore } = createApp(config, { ucClient: mockUcClient });
+  const server = await new Promise((resolve) => {
+    const s = app.listen(0, '127.0.0.1', () => resolve(s));
+  });
+  const from = (ip, extra = {}) => ({ headers: { 'X-Real-IP': ip, ...extra } });
+
+  try {
+    const url = `http://127.0.0.1:${server.address().port}`;
+
+    const health = await fetch(`${url}/api/health`);
+    assert.equal(health.headers.get('x-powered-by'), null);
+    assert.equal(health.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(health.headers.get('x-frame-options'), 'DENY');
+    assert.match(health.headers.get('strict-transport-security'), /max-age=/);
+
+    // visits: first POST from an IP counts, the refresh spam after it doesn't
+    const post = (ip) => fetch(`${url}/api/visits`, { method: 'POST', ...from(ip) }).then((r) => r.json());
+    assert.deepEqual(await post('198.51.100.1'), { count: 1 });
+    assert.deepEqual(await post('198.51.100.1'), { count: 1 });
+    assert.deepEqual(await post('198.51.100.1'), { count: 1 });
+    assert.deepEqual(await post('198.51.100.2'), { count: 2 });
+
+    // sessions: 2 per IP, then 429 with Retry-After; the global cap (3) stops a swarm of IPs too
+    const session = (ip) => fetch(`${url}/api/session`, { method: 'POST', ...from(ip) });
+    assert.equal((await session('192.0.2.1')).status, 200);
+    assert.equal((await session('192.0.2.1')).status, 200);
+    const limited = await session('192.0.2.1');
+    assert.equal(limited.status, 429);
+    assert.ok(Number(limited.headers.get('retry-after')) > 0);
+    assert.equal((await limited.json()).error, 'rate_limited');
+    assert.equal((await session('192.0.2.2')).status, 200);
+    assert.equal((await session('192.0.2.3')).status, 429); // everyone's bucket is full now
+
+    // prod CORS: the real origin passes, a random localhost page doesn't
+    const okOrigin = await fetch(`${url}/api/health`, { headers: { Origin: 'https://shrine.example' } });
+    assert.equal(okOrigin.headers.get('access-control-allow-origin'), 'https://shrine.example');
+    const localhost = await fetch(`${url}/api/health`, { headers: { Origin: 'http://localhost:3000' } });
+    assert.equal(localhost.status, 403);
+  } finally {
+    sessionStore.stop();
+    await new Promise((resolve) => server.close(resolve));
+  }
+});

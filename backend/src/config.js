@@ -14,7 +14,21 @@ export function loadConfig(env = process.env) {
     port: Number(env.PORT ?? 8787),
     allowedOrigins,
     // Vite hops to 5174/5175/... whenever a zombie server squats on 5173, so we let any localhost port slay.
+    // Dev only: in prod the frontend is same-origin, so random localhost pages get no CORS pass.
     localDevOriginPattern: /^https?:\/\/(localhost|127\.0\.0\.1):\d+$/,
+    allowLocalDevOrigins: env.NODE_ENV !== 'production',
+    // Header Caddy puts the real client IP in (see deploy/Caddyfile). Unset = use the socket address.
+    clientIpHeader: env.CLIENT_IP_HEADER?.trim() || null,
+    // Per client IP unless noted. Generous on purpose: a whole campus can share one NAT IP.
+    rateLimits: {
+      api: { windowMs: 5 * MINUTE_MS, max: 600 },
+      // every new session costs two requests to UC's Banner, so it gets its own tighter bucket...
+      session: { windowMs: 10 * MINUTE_MS, max: 30 },
+      // ...plus one for everyone combined, so no swarm can make us hammer registration9.uc.cl
+      sessionGlobal: { windowMs: MINUTE_MS, max: 120 },
+      // one hit-counter bump per IP per window; extra POSTs just get the current count back
+      visits: { windowMs: 6 * HOUR_MS, max: 1 },
+    },
     sessionTtlMs: 4 * HOUR_MS,
     sessionSweepIntervalMs: 15 * MINUTE_MS,
     maxSessions: 500,
