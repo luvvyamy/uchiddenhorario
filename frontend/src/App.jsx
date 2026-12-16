@@ -6,7 +6,7 @@ import { AdvancedFilters } from './AdvancedFilters';
 import { SubjectCourseTypeahead } from './SubjectCourseTypeahead';
 import { listHorario } from './horarioStore';
 
-const DEFAULT_TERM = '202622'; // 2026 Segundo Semestre
+const DEFAULT_TERM = '202720'; // 2027 Primer Semestre
 
 function hasAnyFilter(f) {
   return Object.values(f).some((v) => (Array.isArray(v) ? v.length > 0 : v != null && v !== false));
@@ -92,9 +92,11 @@ function App() {
             token={authToken}
           />
           <select value={term} onChange={(e) => setTerm(e.target.value)}>
+            <option value="202720">2027 Primer Semestre</option>
+            <option value="202624">2026 TAV</option>
             <option value="202622">2026 Segundo Semestre</option>
-            <option value="202610">2026 Primer Semestre</option>
-            <option value="202512">2025 Segundo Semestre</option>
+            <option value="202620">2026 Primer Semestre</option>
+            <option value="202522">2025 Segundo Semestre</option>
           </select>
           <button type="submit" disabled={status === 'loading'}>
             {status === 'loading' ? 'Buscando…' : 'Buscar'}
