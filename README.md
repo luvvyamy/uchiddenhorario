@@ -61,7 +61,46 @@ Esto merece su propia sección porque fue un VIAJE. Para buscar ramos no hace fa
 
 Para agregar los filtros avanzados (profesor, campus, formato de curso, etc.) había que entender cómo el Banner oficial arma sus búsquedas por dentro. Y AQUÍ viene la parte que nos tiene OBSESIONADAS: la UC sirve sus archivos JavaScript **minificados** (para producción, para que carguen rápido, todo profesional) pero TAMBIÉN sirve, público, sin autenticación, en la MISMA carpeta, con el sufijo `.unminified.js`, la versión completa y legible del código fuente. Es decir: se tomaron el trabajo de ofuscar el código... y después dejaron la llave puesta en la cerradura de al lado. Gracias a eso pudimos leer exactamente cómo funcionan los checkboxes de "Días de Clases" (resulta que son números del 0 al 6, domingo primero, no nombres de días como uno pensaría) sin tener que adivinar a ciegas. Icónico nivel de seguridad por oscuridad que ni siquiera logra la oscuridad.
 
-También descubrimos, probando en vivo contra el sistema real, que **algunos filtros del formulario oficial de la UC simplemente no hacen nada del lado del servidor** (buscar por nombre de curso, por palabra clave, por rango de créditos, todos decorativos, todos mentira), mientras que otros SÍ funcionan pero solo si le pides al servidor que "olvide" la búsqueda anterior antes de cada intento (si no, se queda pegado en los filtros de la búsqueda pasada, un bug real que estuvo ahí quién sabe cuánto tiempo). Todo esto está documentado en los comentarios de `backend/ucClient.js` para la posteridad.
+También descubrimos, probando en vivo contra el sistema real, que **algunos filtros del formulario oficial de la UC simplemente no hacen nada del lado del servidor** (buscar por nombre de curso, por palabra clave, por rango de créditos, todos decorativos, todos mentira), mientras que otros SÍ funcionan pero solo si le pides al servidor que "olvide" la búsqueda anterior antes de cada intento (si no, se queda pegado en los filtros de la búsqueda pasada, un bug real que estuvo ahí quién sabe cuánto tiempo). Todo esto está documentado en los comentarios de `backend/src/uc/searchParams.js` y `backend/src/uc/client.js` para la posteridad.
+
+## el gran refactor de 1997: RMS uchiddenhorario contra el iceberg del código espagueti 🚢🧊🎻💅
+
+*"Han pasado 84 años... y todavía puedo oler la pintura fresca de `index.css` con sus 655 líneas sin dividir."*
+
+Sisters, siéntense, agarren pañuelos y pongan *My Heart Will Go On* en flauta desafinada de fondo porque lo que se vivió en este refactor NO fue mantenimiento de software: fue **Titanic (1997)**, dirigido por James Cameron, con presupuesto de superproducción emocional y lágrimas reales cayendo sobre el teclado 😩🌊👑.
+
+### Acto I: La partida gloriosa ("¡Soy la reina del mundo!") ✨🚢
+
+Al principio todo era brillo, champaña en primera clase y fe ciega en el buque insumergible llamado `uchiddenhorario`. El código funcionaba, servía ramos, pintaba horarios pastel y nos hacía creer que nada podía hundirnos. Pero como en toda tragedia marítima digna de 11 premios Óscar, el peligro acechaba bajo la línea de flotación, silencioso, helado, y con forma de **arquitectura plana**:
+
+- En las calderas del `backend/`, un solo `UNIQUE_SESSION_ID` global se compartía entre TODAS las sesiones de Banner como si mil pasajeros compartieran el mismo cepillo de dientes 💀; tres funciones de lookup idénticas se miraban frente a frente en `ucClient.js` fingiendo ser distintas; `sessions` y `lookupCache` crecían sin tope ni TTL; `.env.example` seguía susurrando el nombre fantasma de `casClient.js` como un amor perdido en el Atlántico; y ni un solo `fetch()` tenía timeout.
+- En la cubierta del `frontend/`, **SIETE tablas distintas de los días de la semana** flotaban a la deriva en siete archivos distintos; cada `SectionCard` parseaba `localStorage` entero EN CADA RENDER; `HorarioGrid.jsx` caminaba descalzo hacia un iceberg mortal llamado `null.split(':')` por no proteger tiempos nulos; `.link-button` estaba invocado en tres componentes pero NO EXISTÍA EN EL CSS (un botón fantasma, literalmente el espectro de la tercera clase); y los colores rosados estaban hardcodeados en cinco lugares distintos con `!important` sosteniendo la estructura con cinta adhesiva 🍵💀.
+
+### Acto II: ¡ICEBERG A PROA! El choque, el agua helada y la orquesta tocando 🧊🎻😱
+
+*"¡Caballeros, ha sido un privilegio refactorizar con ustedes esta noche!"*
+
+Cuando decidimos que éramos **girlies responsables** y abrimos las compuertas para modularizar TODO de raíz, el agua helada nos llegó hasta las rodillas. Hubo que desarmar el barco MIENTRAS seguía flotando, sin romper un solo endpoint ni el `localStorage` de nadie:
+
+- Desguazamos los monolitos `server.js` y `ucClient.js` en una tripulación disciplinada dentro de `backend/src/` (`config.js`, `sessionStore.js` con TTL y tope máximo, `middleware/`, `routes/api.js`, y `uc/` con `cookieJar`, `http` con `AbortSignal.timeout`, `normalizers`, `searchParams`, `lookupCache` y `client` con `uniqueSessionId` por sesión).
+- En el `frontend/`, unificamos todos los días en `src/lib/days.js` y el tiempo seguro contra nulos en `src/lib/time.js`; reemplazamos el layout apretado del horario por **empaquetado voraz de intervalos** en `src/lib/horarioLayout.js` (para que tres clases encadenadas no se aplasten en tres columnas flacas); sacamos el estado a hooks limpios (`useSession` con auto-retry transparente cuando expira Banner, `useHorario`, `useCourseSearch`, `useDebouncedQuery` con `AbortController`); y construimos **UNA puerta de madera lo suficientemente grande para ambos**, `Typeahead.jsx`, donde tanto la búsqueda de siglas como la de profesores caben cómodamente con soporte de teclado, Escape y click-outside (tómala, James Cameron, SÍ HABÍA ESPACIO EN LA PUERTA 💅🚪✨).
+- Despedazamos las 655 líneas de `index.css` en seis módulos limpios bajo `src/styles/` (`tokens.css`, `base.css`, `search.css`, `results.css`, `horario.css`, `picker.css`), revivimos `.link-button`, borramos el CSS muerto `.section-card__exams`, eliminamos los `!important`, pasamos `index.html` a `lang="es-CL"`, y sumamos un botón de **"limpiar filtros"** más el contador **"Mostrando X de Y secciones"**.
+
+Y cuando ya creíamos que habíamos llegado a los botes salvavidas... una última ola helada nos golpeó en la cara: `oxlint` gritó con un warning de Fast Refresh sobre `EMPTY_TIME` exportado junto a `TimeSelect.jsx` 😩🌊. Tiembla el casco, se apagan las luces del salón de baile... pero movimos `EMPTY_TIME` a `src/lib/time.js` con sangre fría de heroína, cerramos las escotillas, y el silencio de **0 errores y 0 warnings** cayó sobre el océano.
+
+### Acto III: El amanecer en Nueva York (14 tests verdes, 0 warnings, corazón intacto) 🌅💖🏆
+
+El barco no se hundió, sisters: **renació convertido en yate de lujo**. Hoy el repo cuenta con su propia suite de tests nativos con `node --test` (9 en backend incluyendo test de integración HTTP del app de Express + 5 en frontend probando conflictos, heurísticas y empaquetado de columnas), build limpio de Vite y cero warnings en `oxlint`. Puedes comprobar que el Corazón del Océano sigue latiendo con:
+
+```bash
+npm --prefix backend test
+npm --prefix frontend test
+npm --prefix frontend run lint
+npm --prefix frontend run build
+```
+
+*"Prométeme que nunca volverás a duplicar los días de la semana en siete archivos, Rose."*
+*"Nunca lo soltaré, Jack. Nunca lo soltaré."* 💅✨👑
 
 ## el lore de GIRL.png (el drama, la caída, la redención)
 

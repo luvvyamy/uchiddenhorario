@@ -1,50 +1,52 @@
 import { useState } from 'react';
-import { shortDays } from './days';
-import { isInHorario } from './horarioStore';
+import { shortDays } from '../lib/days';
+import { formatTimeRange } from '../lib/time';
 import { AddToHorarioPicker } from './AddToHorarioPicker';
 
 function SeatBadge({ seatsAvailable, maximumEnrollment }) {
-  const full = seatsAvailable <= 0;
+  const isFull = seatsAvailable <= 0;
   return (
-    <span className={`seat-badge ${full ? 'seat-badge--full' : 'seat-badge--open'}`}>
+    <span className={`seat-badge ${isFull ? 'seat-badge--full' : 'seat-badge--open'}`}>
       {seatsAvailable}/{maximumEnrollment} cupos
     </span>
   );
 }
 
 function MeetingRow({ meeting }) {
-  const time = meeting.beginTime && meeting.endTime ? `${meeting.beginTime}–${meeting.endTime}` : null;
+  const timeRange = formatTimeRange(meeting.beginTime, meeting.endTime);
   const place = [meeting.building, meeting.room].filter(Boolean).join(' · ');
+
   return (
     <li className="meeting-row">
       <span className="meeting-type">{meeting.typeDescription}</span>
       {meeting.days.length > 0 && <span>{shortDays(meeting.days)}</span>}
-      {time && <span>{time}</span>}
+      {timeRange && <span>{timeRange}</span>}
       {place && <span className="meeting-place">{place}</span>}
     </li>
   );
 }
 
-export function SectionCard({ section, onAddToHorario }) {
-  const alreadyAdded = isInHorario(section.nrc);
+export function SectionCard({ section, isAdded, onAddToHorario }) {
   const [pickerOpen, setPickerOpen] = useState(false);
 
   return (
     <article className="section-card">
       <header className="section-card__header">
         <div>
-          <h3>{section.subjectCourse} &middot; Sección {section.section}</h3>
+          <h3>
+            {section.subjectCourse} &middot; Sección {section.section}
+          </h3>
           <p className="section-card__title">{section.title}</p>
         </div>
         <div className="section-card__header-actions">
           <SeatBadge seatsAvailable={section.seatsAvailable} maximumEnrollment={section.maximumEnrollment} />
           <button
             type="button"
-            className={`add-to-horario-btn ${alreadyAdded ? 'add-to-horario-btn--added' : ''}`}
+            className={`add-to-horario-btn ${isAdded ? 'add-to-horario-btn--added' : ''}`}
             onClick={() => setPickerOpen(true)}
-            disabled={alreadyAdded}
+            disabled={isAdded}
           >
-            {alreadyAdded ? '✓ en tu horario' : '+ agregar a mi horario'}
+            {isAdded ? '✓ en tu horario' : '+ agregar a mi horario'}
           </button>
         </div>
       </header>
@@ -70,14 +72,14 @@ export function SectionCard({ section, onAddToHorario }) {
 
       {section.instructors.length > 0 && (
         <p className="section-card__instructors">
-          {section.instructors.map((i) => i.name).join(', ')}
+          {section.instructors.map((instructor) => instructor.name).join(', ')}
         </p>
       )}
 
       {section.meetings.length > 0 && (
         <ul className="meeting-list">
-          {section.meetings.map((m, i) => (
-            <MeetingRow key={i} meeting={m} />
+          {section.meetings.map((meeting, idx) => (
+            <MeetingRow key={idx} meeting={meeting} />
           ))}
         </ul>
       )}
@@ -86,7 +88,7 @@ export function SectionCard({ section, onAddToHorario }) {
         <AddToHorarioPicker
           section={section}
           onClose={() => setPickerOpen(false)}
-          onAdded={(updated) => onAddToHorario?.(updated)}
+          onConfirm={onAddToHorario}
         />
       )}
     </article>

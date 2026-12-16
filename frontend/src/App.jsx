@@ -1,73 +1,28 @@
-import { useCallback, useEffect, useState } from 'react';
-import { createAnonymousSession, searchCourse, AuthExpiredError } from './api';
-import { SectionCard } from './SectionCard';
-import { HorarioGrid } from './HorarioGrid';
-import { AdvancedFilters } from './AdvancedFilters';
-import { SubjectCourseTypeahead } from './SubjectCourseTypeahead';
-import { listHorario } from './horarioStore';
-
-const DEFAULT_TERM = '202720'; // 2027 Primer Semestre
-
-function hasAnyFilter(f) {
-  return Object.values(f).some((v) => (Array.isArray(v) ? v.length > 0 : v != null && v !== false));
-}
+import { useState } from 'react';
+import { DEFAULT_TERM } from './lib/terms';
+import { useSession } from './hooks/useSession';
+import { useHorario } from './hooks/useHorario';
+import { useCourseSearch } from './hooks/useCourseSearch';
+import { SearchForm } from './components/SearchForm';
+import { AdvancedFilters } from './components/AdvancedFilters';
+import { SectionCard } from './components/SectionCard';
+import { HorarioGrid } from './components/HorarioGrid';
 
 function App() {
   const [subjectCourse, setSubjectCourse] = useState('');
   const [term, setTerm] = useState(DEFAULT_TERM);
   const [filters, setFilters] = useState({});
-  const [sections, setSections] = useState(null);
-  const [status, setStatus] = useState('idle'); // idle | loading | error | authExpired
-  const [errorMessage, setErrorMessage] = useState('');
-  const [horario, setHorario] = useState(() => listHorario());
 
-  // Held only in memory (React state), never localStorage: this token
-  // grants access to one anonymous Banner search session.
-  const [authToken, setAuthToken] = useState(null);
-  const [authStatus, setAuthStatus] = useState('loading'); // loading | ready | error
-  const [authError, setAuthError] = useState('');
+  const session = useSession();
+  const horario = useHorario();
+  const courseSearch = useCourseSearch(session.runWithSession);
 
-  const refreshAnonymousSession = useCallback(async () => {
-    setAuthStatus('loading');
-    setAuthError('');
+  const sessionReady = Boolean(session.token);
 
-    try {
-      const { token } = await createAnonymousSession();
-      setAuthToken(token);
-      setAuthStatus('ready');
-    } catch (err) {
-      setAuthToken(null);
-      setAuthStatus('error');
-      setAuthError('No se pudo crear una sesión anónima con Banner.');
-    }
-  }, []);
-
-  useEffect(() => {
-    refreshAnonymousSession();
-  }, [refreshAnonymousSession]);
-
-  async function handleSubmit(e) {
-    e.preventDefault();
-    const code = subjectCourse.trim().toUpperCase();
-    if ((!code && !hasAnyFilter(filters)) || !authToken) return;
-
-    setStatus('loading');
-    setErrorMessage('');
-
-    try {
-      const result = await searchCourse(code || undefined, term, authToken, filters);
-      setSections(result.sections);
-      setStatus('idle');
-    } catch (err) {
-      setErrorMessage(err.message);
-      if (err instanceof AuthExpiredError) {
-        setStatus('authExpired');
-        await refreshAnonymousSession();
-      } else {
-        setStatus('error');
-      }
-      setSections(null);
-    }
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (!sessionReady) return;
+    courseSearch.search({ subjectCourse, term, filters });
   }
 
   return (
@@ -77,61 +32,76 @@ function App() {
         <p>Buscador rápido de secciones y horarios UC</p>
       </header>
 
-      {authStatus === 'error' && (
+      {session.status === 'error' && (
         <p className="banner banner--danger">
-          {authError} Recarga la página para intentarlo de nuevo.
+          {session.error} Recarga la página para intentarlo de nuevo.
         </p>
       )}
 
-      {authToken && (
-        <form className="search-form" onSubmit={handleSubmit}>
-          <SubjectCourseTypeahead
-            value={subjectCourse}
-            onChange={setSubjectCourse}
+      {sessionReady && (
+        <>
+          <SearchForm
+            subjectCourse={subjectCourse}
+            onSubjectCourseChange={setSubjectCourse}
             term={term}
-            token={authToken}
+            onTermChange={setTerm}
+            isLoading={courseSearch.status === 'loading'}
+            runWithSession={session.runWithSession}
+            sessionReady={sessionReady}
+            onSubmit={handleSubmit}
           />
-          <select value={term} onChange={(e) => setTerm(e.target.value)}>
-            <option value="202720">2027 Primer Semestre</option>
-            <option value="202624">2026 TAV</option>
-            <option value="202622">2026 Segundo Semestre</option>
-            <option value="202620">2026 Primer Semestre</option>
-            <option value="202522">2025 Segundo Semestre</option>
-          </select>
-          <button type="submit" disabled={status === 'loading'}>
-            {status === 'loading' ? 'Buscando…' : 'Buscar'}
-          </button>
-        </form>
+          <AdvancedFilters
+            term={term}
+            sessionReady={sessionReady}
+            runWithSession={session.runWithSession}
+            filters={filters}
+            onChange={setFilters}
+          />
+        </>
       )}
 
-      {authToken && (
-        <AdvancedFilters term={term} token={authToken} filters={filters} onChange={setFilters} />
-      )}
-
-      {status === 'authExpired' && (
+      {courseSearch.status === 'authExpired' && (
         <p className="banner banner--warn">
-          {errorMessage || 'Tu sesión anónima expiró, se creó una nueva.'}
+          {courseSearch.errorMessage || 'Tu sesión anónima expiró, se creó una nueva.'}
         </p>
       )}
-      {status === 'error' && (
-        <p className="banner banner--danger">{errorMessage || 'Algo falló buscando el ramo.'}</p>
+
+      {courseSearch.status === 'error' && (
+        <p className="banner banner--danger">
+          {courseSearch.errorMessage || 'Algo falló buscando el ramo.'}
+        </p>
       )}
 
-      {sections !== null && status === 'idle' && (
+      {courseSearch.sections !== null && courseSearch.status === 'idle' && (
         <main className="results">
-          {sections.length === 0 ? (
+          {courseSearch.sections.length === 0 ? (
             <p className="empty-state">No se encontraron secciones con estos criterios.</p>
           ) : (
-            sections.map((s) => (
-              <SectionCard key={s.nrc} section={s} onAddToHorario={setHorario} />
-            ))
+            <>
+              <p className="results__summary">
+                Mostrando {courseSearch.sections.length} de {courseSearch.totalCount}{' '}
+                {courseSearch.totalCount === 1 ? 'sección' : 'secciones'}
+              </p>
+              {courseSearch.sections.map((section) => (
+                <SectionCard
+                  key={section.nrc}
+                  section={section}
+                  isAdded={horario.addedNrcs.has(section.nrc)}
+                  onAddToHorario={horario.addSection}
+                />
+              ))}
+            </>
           )}
         </main>
       )}
 
       <section className="horario-section">
         <h2>Mi Horario 💖</h2>
-        <HorarioGrid entries={horario} onChange={setHorario} />
+        <HorarioGrid
+          entries={horario.entries}
+          onRemove={horario.removeSection}
+          onColorChange={horario.changeColor}
+        />
       </section>
     </div>
   );

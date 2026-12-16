@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { loadConfig } from '../src/config.js';
+import { createApp } from '../src/app.js';
+import { AuthExpiredError } from '../src/uc/errors.js';
+
+test('Express app serves /api/health, /api/session, auth guards, and /api/search end-to-end', async () => {
+  const mockUcClient = {
+    async createAnonymousUcSession() {
+      return { cookies: { JSESSIONID: 'mock-id' }, jsessionId: 'mock-id', uniqueSessionId: 'nwsef-mock' };
+    },
+    async searchCourse({ subjectCourse, term }) {
+      if (subjectCourse === 'EXPIRED') throw new AuthExpiredError();
+      return { success: true, totalCount: 1, sections: [{ nrc: '99999', subjectCourse, term }] };
+    },
+    async getFilterOptions() {
+      return { campus: [{ code: 'SJ', description: 'San Joaquín' }] };
+    },
+    async searchInstructors() {
+      return [];
+    },
+    async searchSubjectCourseCombos() {
+      return [];
+    },
+  };
+
+  const config = { ...loadConfig({}), sessionSweepIntervalMs: 0 };
+  const { app, sessionStore } = createApp(config, { ucClient: mockUcClient });
+  const server = await new Promise((resolve) => {
+    const s = app.listen(0, '127.0.0.1', () => resolve(s));
+  });
+
+  try {
+    const { port } = server.address();
+    const base = `http://127.0.0.1:${port}`;
+
+    const healthRes = await fetch(`${base}/api/health`);
+    assert.equal(healthRes.status, 200);
+    assert.deepEqual(await healthRes.json(), { ok: true });
+
+    const unauthRes = await fetch(`${base}/api/search?term=202720`);
+    assert.equal(unauthRes.status, 401);
+
+    const sessionRes = await fetch(`${base}/api/session`, { method: 'POST' });
+    assert.equal(sessionRes.status, 200);
+    const { token, anonymous } = await sessionRes.json();
+    assert.ok(token);
+    assert.equal(anonymous, true);
+
+    const missingTermRes = await fetch(`${base}/api/search`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(missingTermRes.status, 400);
+
+    const okRes = await fetch(`${base}/api/search?term=202720&subjectCourse=iic2133`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(okRes.status, 200);
+    const body = await okRes.json();
+    assert.equal(body.sections[0].subjectCourse, 'IIC2133');
+
+    const expiredRes = await fetch(`${base}/api/search?term=202720&subjectCourse=EXPIRED`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    assert.equal(expiredRes.status, 401);
+  } finally {
+    sessionStore.stop();
+    await new Promise((resolve) => server.close(resolve));
+  }
+});

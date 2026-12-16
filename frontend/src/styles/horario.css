@@ -1,0 +1,151 @@
+.horario-section {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 2px dashed var(--pink);
+}
+
+.horario-section h2 {
+  font-size: 20px;
+  margin-bottom: 16px;
+  color: var(--pink-text);
+}
+
+.horario-empty {
+  text-align: center;
+  opacity: 0.7;
+  padding: 30px 0;
+  background: var(--card-bg);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+
+.horario {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+
+.horario-grid {
+  display: grid;
+  grid-template-columns: 52px repeat(6, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 2px;
+  overflow-x: auto;
+}
+
+.horario-grid__corner {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.horario-grid__day-label {
+  grid-row: 1;
+  text-align: center;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--pink-text);
+  padding-bottom: 6px;
+}
+
+.horario-grid__timeline {
+  grid-column: 1;
+  grid-row: 2;
+  position: relative;
+  font-size: 10px;
+  color: var(--text);
+  opacity: 0.6;
+}
+
+.horario-grid__hour-mark {
+  position: absolute;
+  transform: translateY(-50%);
+  right: 6px;
+}
+
+.horario-grid__column {
+  grid-row: 2;
+  position: relative;
+  background: var(--bg);
+  border-radius: 6px;
+}
+
+.horario-block {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid var(--card-bg);
+  border-radius: 6px;
+  padding: 4px 6px;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #1a1420;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.horario-block__course {
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.horario-block__type {
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+.horario-block--selected {
+  outline: 2px solid var(--text-h);
+  outline-offset: -2px;
+}
+
+.horario-block--conflict {
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(220, 38, 38, 0.35) 0,
+    rgba(220, 38, 38, 0.35) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
+.horario-legend {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.horario-legend__item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 10px 4px 4px;
+  font-size: 12px;
+}
+
+.horario-legend__color {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.horario-legend__label {
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.horario-legend__remove {
+  font-size: 11px;
+}

@@ -1,0 +1,68 @@
+.picker-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 10, 30, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 100;
+}
+
+.picker {
+  background: var(--card-bg);
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 460px;
+  width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow);
+}
+
+.picker h3 {
+  font-size: 17px;
+  margin-bottom: 8px;
+}
+
+.picker__hint {
+  font-size: 13px;
+  opacity: 0.75;
+  margin: 0 0 16px;
+}
+
+.picker__list {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.picker__item {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.picker__item label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.picker__item-type {
+  font-weight: 700;
+  color: var(--pink-text);
+  min-width: 110px;
+}
+
+.picker__actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}

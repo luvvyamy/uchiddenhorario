@@ -1,0 +1,144 @@
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.results__summary {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.section-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow);
+  text-align: left;
+}
+
+.section-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.section-card__header h3 {
+  font-size: 17px;
+}
+
+.section-card__title {
+  margin: 2px 0 0;
+  opacity: 0.75;
+  font-size: 14px;
+}
+
+.section-card__header-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.add-to-horario-btn {
+  background: var(--pink);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.add-to-horario-btn:hover:not(:disabled) {
+  background: var(--pink-hover);
+}
+
+.add-to-horario-btn--added {
+  background: var(--ok-bg);
+  color: var(--ok);
+  cursor: default;
+}
+
+.seat-badge {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.seat-badge--open {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.seat-badge--full {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.section-card__meta {
+  display: flex;
+  gap: 20px;
+  margin: 14px 0 0;
+  flex-wrap: wrap;
+}
+
+.section-card__meta div {
+  display: flex;
+  flex-direction: column;
+}
+
+.section-card__meta dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.6;
+}
+
+.section-card__meta dd {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-h);
+}
+
+.section-card__instructors {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--text-h);
+}
+
+.meeting-list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.meeting-row {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+  flex-wrap: wrap;
+  background: var(--accent-bg);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+.meeting-type {
+  font-weight: 600;
+  color: var(--accent);
+  min-width: 90px;
+}
+
+.meeting-place {
+  opacity: 0.7;
+}
