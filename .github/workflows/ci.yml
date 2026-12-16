@@ -1,0 +1,118 @@
+# every push / PR: backend tests + frontend lint, tests and build.
+# pushes to main also: build the image, smoke test it, push it to GHCR, put it live on hiddenhorario.luvvyamy.com.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+      - name: backend
+        working-directory: backend
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+      - name: frontend
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run lint
+          npm test
+          npm run build
+
+  image:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: tag
+        run: echo "tag=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: hiddenhorario:test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: smoke test (serves the shrine, the API answers, the counter persists)
+        run: |
+          docker run -d --name hh --read-only --tmpfs /tmp --tmpfs /data:uid=1000,gid=1000 -p 8787:8787 hiddenhorario:test
+          for i in $(seq 30); do curl -fs localhost:8787/api/health && break; sleep 1; done
+          curl -fs localhost:8787/api/health | grep -q '"ok":true'
+          curl -fs localhost:8787/ | grep -qi '<!doctype html'
+          curl -fs localhost:8787/some/deep/route | grep -qi '<!doctype html'
+          curl -fs -X POST localhost:8787/api/visits | grep -q '"count":1'
+          curl -fs localhost:8787/api/visits | grep -q '"count":1'
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8787/api/search?term=202720)" = 401
+          echo "all good bestie"
+      - if: failure()
+        run: docker logs hh || true
+      - name: push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/luvvyamy/uchiddenhorario:${{ steps.tag.outputs.tag }}
+            ghcr.io/luvvyamy/uchiddenhorario:latest
+          cache-from: type=gha
+
+  deploy:
+    needs: image
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+    environment:
+      name: production
+      url: https://hiddenhorario.luvvyamy.com
+    steps:
+      - name: put it live
+        env:
+          KEY: ${{ secrets.VPS_DEPLOY_KEY }}
+          KNOWN: ${{ secrets.VPS_KNOWN_HOSTS }}
+          HOST: ${{ secrets.VPS_HOST }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.image.outputs.tag }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+          # the deploy key can only run deploy.sh on the VPS: the "command" is just the tag, the token goes in on stdin
+          printf '%s\n' "$TOKEN" | ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "hiddenhorario@$HOST" "$TAG"
+      - name: is she alive
+        run: |
+          for i in $(seq 20); do curl -fs https://hiddenhorario.luvvyamy.com/api/health && exit 0; sleep 3; done
+          exit 1

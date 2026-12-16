@@ -1,0 +1,25 @@
+# Lives on the VPS as /opt/hiddenhorario/compose.yml; deploy.sh sets TAG.
+name: hiddenhorario
+services:
+  web:
+    image: ghcr.io/luvvyamy/uchiddenhorario:${TAG:-latest}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4900:8787" # only Caddy talks to it
+    environment:
+      CORS_ORIGIN: https://hiddenhorario.luvvyamy.com
+    volumes:
+      - data:/data # the global visits counter lives here bestie
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "2" }
+volumes:
+  data:

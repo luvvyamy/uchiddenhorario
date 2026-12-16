@@ -80,3 +80,44 @@ test('Express app serves /api/health, /api/session, auth guards, and /api/search
     await new Promise((resolve) => server.close(resolve));
   }
 });
+
+test('With STATIC_DIR set, the app serves the built frontend + SPA fallback without eating /api', async () => {
+  const { mkdtemp, writeFile, rm } = await import('node:fs/promises');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'uchh-static-'));
+  await writeFile(path.join(dir, 'index.html'), '<!doctype html><title>shrine</title>');
+  await writeFile(path.join(dir, 'app.js'), 'console.log("slay")');
+
+  const config = { ...loadConfig({ STATIC_DIR: dir }), sessionSweepIntervalMs: 0, visitsFilePath: null };
+  const { app, sessionStore } = createApp(config, { ucClient: {} });
+  const server = await new Promise((resolve) => {
+    const s = app.listen(0, '127.0.0.1', () => resolve(s));
+  });
+
+  try {
+    const base = `http://127.0.0.1:${server.address().port}`;
+
+    const rootRes = await fetch(`${base}/`);
+    assert.equal(rootRes.status, 200);
+    assert.match(await rootRes.text(), /shrine/);
+
+    const assetRes = await fetch(`${base}/app.js`);
+    assert.equal(assetRes.status, 200);
+    assert.match(await assetRes.text(), /slay/);
+
+    const deepRes = await fetch(`${base}/some/client/route`);
+    assert.equal(deepRes.status, 200);
+    assert.match(await deepRes.text(), /shrine/);
+
+    const healthRes = await fetch(`${base}/api/health`);
+    assert.deepEqual(await healthRes.json(), { ok: true });
+
+    const missingApiRes = await fetch(`${base}/api/definitely-not-a-route`);
+    assert.equal(missingApiRes.status, 404);
+  } finally {
+    sessionStore.stop();
+    await new Promise((resolve) => server.close(resolve));
+    await rm(dir, { recursive: true, force: true });
+  }
+});

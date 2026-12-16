@@ -23,5 +23,7 @@ export function loadConfig(env = process.env) {
     visitsFilePath: env.VISITS_FILE
       ? path.resolve(env.VISITS_FILE)
       : path.resolve(process.cwd(), 'data', 'visits.json'),
+    // Set in the Docker image so Express also serves frontend/dist (unset in dev, Vite does that job).
+    staticDir: env.STATIC_DIR ? path.resolve(env.STATIC_DIR) : null,
   };
 }

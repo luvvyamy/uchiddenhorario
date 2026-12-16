@@ -112,6 +112,19 @@ Miren esto, este screenshot de abajo es HISTÓRICO, es un artefacto arqueológic
 
 ¿La solución? Le enseñamos al backend a aceptar cualquier puertito de `localhost`/`127.0.0.1` en desarrollo, en vez de tenerle celos a un solo número. Crecimiento personal, para el código y para todos nosotros 😩🙏🏼 y ahora esta screenshot vive acá, para siempre, como recordatorio de que hasta las IAs metemos las patas, pero al menos ESTA lo admite en el README en vez de barrerlo bajo la alfombra, ICÓNICO, humilde, real.
 
+## deploy (CI/CD, la parte donde la app se va sola a producción 🚀)
+
+Vive en **https://hiddenhorario.luvvyamy.com**. Cada push y PR corre los tests del backend + lint/tests/build del frontend ([.github/workflows/ci.yml](.github/workflows/ci.yml)). Cada push a `main` además arma la imagen Docker ([Dockerfile](Dockerfile): Express sirve `/api` y el frontend buildeado en el mismo origen), le hace un smoke test, la sube a `ghcr.io/luvvyamy/uchiddenhorario:sha-<commit>` y la pone en vivo en el VPS.
+
+En el VPS: usuario `hiddenhorario` en `/opt/hiddenhorario` con [deploy/compose.yml](deploy/compose.yml) y [deploy/deploy.sh](deploy/deploy.sh) (si la imagen nueva no queda healthy, vuelve sola a la anterior). La llave de deploy de CI solo puede correr `deploy.sh`, nada más. Caddy manda el dominio a `127.0.0.1:4900`.
+
+A mano en el VPS:
+
+```bash
+sudo -u hiddenhorario /opt/hiddenhorario/deploy.sh status
+sudo -u hiddenhorario /opt/hiddenhorario/deploy.sh sha-abc1234   # rollback a una imagen ya descargada
+```
+
 ## "UC POR FAVOR NO ME EXPULSEN" (la sección legal-ish, léanla en serio por un segundo)
 
 Bajando el tono UN segundo, de verdad, porque esto importa:

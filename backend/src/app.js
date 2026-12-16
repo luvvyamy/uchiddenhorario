@@ -1,3 +1,4 @@
+import path from 'node:path';
 import express from 'express';
 import cors from 'cors';
 import { createSessionStore } from './sessionStore.js';
@@ -50,6 +51,14 @@ export function createApp(config, deps = {}) {
 
   app.use(express.json());
   app.use('/api', createApiRouter({ sessionStore, requireSession, ucClient, visitStore }));
+
+  // Prod bestie mode: one container serves the built Vite shrine AND the API on the same origin.
+  if (config.staticDir) {
+    const indexHtml = path.join(config.staticDir, 'index.html');
+    app.use(express.static(config.staticDir, { index: 'index.html', maxAge: '1h' }));
+    app.get(/^(?!\/api(\/|$)).*/, (_req, res) => res.sendFile(indexHtml));
+  }
+
   app.use(errorHandler);
 
   return { app, sessionStore, visitStore };
