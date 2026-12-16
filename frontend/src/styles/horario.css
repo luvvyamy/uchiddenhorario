@@ -96,6 +96,21 @@
   border: 2px solid #000000;
   box-shadow: var(--bevel-in);
   padding: 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.horario-scroll-hint {
+  display: none;
+  margin: 0 0 8px;
+  padding: 4px 8px;
+  background: #1b0638;
+  border: 1px dashed var(--neon-cyan);
+  font-family: var(--font-pixel-ui);
+  font-size: 9px;
+  letter-spacing: 0.4px;
+  color: var(--neon-yellow);
+  text-align: center;
 }
 
 .horario-grid {
@@ -103,12 +118,17 @@
   grid-template-columns: 54px repeat(6, minmax(84px, 1fr));
   grid-template-rows: auto 1fr;
   gap: 3px;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .horario-grid__corner {
   grid-column: 1;
   grid-row: 1;
+  position: sticky;
+  left: 0;
+  z-index: 6;
   background: #2c0f57;
   border: 1px solid #000000;
   box-shadow: var(--btn-flat-out);
@@ -137,7 +157,9 @@
 .horario-grid__timeline {
   grid-column: 1;
   grid-row: 2;
-  position: relative;
+  position: sticky;
+  left: 0;
+  z-index: 5;
   font-family: var(--font-crt);
   font-size: 15px;
   color: var(--neon-lime);
@@ -149,6 +171,11 @@
   position: absolute;
   transform: translateY(-50%);
   right: 5px;
+}
+
+/* Keep 08:00 from climbing into the HRS header like a messy uninvited gremlin bestie */
+.horario-grid__hour-mark:first-child {
+  transform: translateY(2px);
 }
 
 .horario-grid__column {
@@ -251,4 +278,22 @@
 .horario-legend__remove {
   font-size: 10px;
   padding: 3px 7px;
+}
+
+@media (max-width: 680px) {
+  .horario-section .win98-window__body {
+    padding: 10px;
+  }
+
+  .horario {
+    padding: 8px;
+  }
+
+  .horario-scroll-hint {
+    display: block;
+  }
+
+  .horario-grid {
+    grid-template-columns: 48px repeat(6, minmax(76px, 1fr));
+  }
 }

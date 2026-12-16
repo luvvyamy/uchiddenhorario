@@ -181,6 +181,9 @@ a:hover {
     inset -2px -2px 0 #4f1d82,
     4px 4px 0 #000000;
   position: relative;
+  /* Zero horizontal overflow drama allowed in this Win98 house bestie */
+  min-width: 0;
+  max-width: 100%;
 }
 
 .win98-window__titlebar {
@@ -236,6 +239,7 @@ a:hover {
 
 .win98-window__body {
   padding: 14px;
+  min-width: 0;
 }
 
 /* Sunken 90s inward-shadow inset wells */

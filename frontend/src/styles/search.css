@@ -20,6 +20,7 @@
   box-shadow: var(--bevel-in);
   font-family: var(--font-body);
   font-size: 15px;
+  max-width: 100%;
 }
 
 .search-form input::placeholder {

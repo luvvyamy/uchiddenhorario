@@ -91,6 +91,10 @@ export function HorarioGrid({ entries, onRemove, onColorChange }) {
         </div>
       )}
 
+      <p className="horario-scroll-hint" aria-hidden="true">
+        ◄ DESLIZA EL HORARIO PARA VER LUN–SÁB ►
+      </p>
+
       <div className="horario-grid">
         <div className="horario-grid__corner">HRS</div>
         {GRID_DAY_COLUMNS.map((day) => (
