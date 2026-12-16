@@ -1,79 +1,407 @@
+/* ==========================================================================
+   BASE.CSS -- Global 90s Starfield Canvas, Flat Inward-Shadow Buttons & Chrome
+   ========================================================================== */
+
 * {
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: var(--font-body);
+  color: var(--text);
+  background-color: var(--bg-space);
+  background-image: var(--bg-tile);
+  background-repeat: repeat;
+  background-attachment: fixed;
+  image-rendering: pixelated;
+}
+
+/* Subtle CRT scanline sheen so it screams 1998 monitor without hurting readability */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 900;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.02) 0px,
+    rgba(255, 255, 255, 0.02) 1px,
+    rgba(0, 0, 0, 0.08) 1px,
+    rgba(0, 0, 0, 0.08) 3px
+  );
 }
 
 h1,
 h2,
 h3 {
   color: var(--text-h);
-  font-weight: 600;
   margin: 0;
+  -webkit-font-smoothing: none;
 }
 
 button,
 input,
 select {
   font: inherit;
+  border-radius: 0;
 }
 
-.page {
-  max-width: 880px;
-  margin: 0 auto;
-  padding: 40px 20px 80px;
+a {
+  color: var(--neon-cyan);
+  text-decoration: underline;
 }
 
-.page__header {
-  text-align: center;
-  margin-bottom: 32px;
+a:hover {
+  color: var(--neon-yellow);
+  background: rgba(255, 42, 224, 0.35);
 }
 
-.page__header h1 {
-  font-size: 32px;
-  letter-spacing: -0.5px;
+/* ==========================================================================
+   90s FLAT BUTTONS WITH CRISP INWARD SHADOWS & SPARKLE EFFECTS
+   ========================================================================== */
+
+.btn-90s {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 2px solid #000000;
+  border-radius: 0;
+  background: #c8b8e8;
+  color: #120024;
+  font-family: var(--font-pixel-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: var(--btn-flat-out);
+  transition: transform 60ms steps(2), filter 80ms linear;
+  -webkit-font-smoothing: none;
+  overflow: hidden;
 }
 
-.page__header p {
-  margin-top: 6px;
-  opacity: 0.75;
+.btn-90s::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 18% 28%, rgba(255, 255, 255, 0.9) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 82% 70%, rgba(255, 240, 31, 0.95) 0 1.5px, transparent 2px),
+    radial-gradient(circle at 52% 18%, rgba(0, 245, 255, 0.9) 0 1.5px, transparent 2px);
+  opacity: 0;
+  pointer-events: none;
 }
+
+.btn-90s:hover:not(:disabled) {
+  filter: brightness(1.12);
+  outline: 1px dashed var(--neon-yellow);
+  outline-offset: 2px;
+}
+
+.btn-90s:hover:not(:disabled)::before {
+  opacity: 1;
+  animation: sparkleFlash 0.55s steps(2) infinite;
+}
+
+/* ICONIC 90s FLAT INWARD SHADOW WHEN PRESSED OR TOGGLED ACTIVE */
+.btn-90s:active:not(:disabled),
+.btn-90s--pressed {
+  box-shadow: var(--btn-flat-in);
+  transform: translate(1px, 1px);
+  background: #9f84d4;
+}
+
+.btn-90s:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.btn-90s--pink {
+  background: #ff38d4;
+  color: #ffffff;
+  text-shadow: 1px 1px 0 #3a0040;
+}
+
+.btn-90s--pink:active:not(:disabled),
+.btn-90s--pink.btn-90s--pressed {
+  background: #b80092;
+  box-shadow: var(--btn-flat-in);
+}
+
+.btn-90s--cyan {
+  background: #00e5ff;
+  color: #090024;
+  text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.btn-90s--cyan:active:not(:disabled),
+.btn-90s--cyan.btn-90s--pressed {
+  background: #009fb3;
+  box-shadow: var(--btn-flat-in);
+}
+
+.btn-90s--yellow {
+  background: #ffe600;
+  color: #1a002b;
+}
+
+.btn-90s--yellow:active:not(:disabled),
+.btn-90s--yellow.btn-90s--pressed {
+  background: #ccb400;
+  box-shadow: var(--btn-flat-in);
+}
+
+.btn-90s--lime {
+  background: #47ff3d;
+  color: #082400;
+}
+
+.btn-90s--sm {
+  padding: 5px 10px;
+  font-size: 11px;
+}
+
+/* ==========================================================================
+   CLASSIC 90s WIN98 / NEOCITIES WINDOW FRAME
+   ========================================================================== */
+
+.win98-window {
+  background: var(--win-bg);
+  border: 2px solid #000000;
+  box-shadow:
+    inset 2px 2px 0 #ff9df5,
+    inset -2px -2px 0 #4f1d82,
+    4px 4px 0 #000000;
+  position: relative;
+}
+
+.win98-window__titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  background: linear-gradient(90deg, #ff00b8 0%, #7c1aff 52%, #00c8ff 100%);
+  border-bottom: 2px solid #000000;
+  color: #ffffff;
+  font-family: var(--font-pixel-ui);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-shadow: 1px 1px 0 #000000;
+  -webkit-font-smoothing: none;
+}
+
+.win98-window__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.win98-window__controls {
+  display: flex;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.win98-window__ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 16px;
+  background: #d4cce6;
+  color: #000000;
+  border: 1px solid #000000;
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    inset -1px -1px 0 #665280;
+  font-family: var(--font-pixel-ui);
+  font-size: 10px;
+  line-height: 1;
+  user-select: none;
+}
+
+.win98-window__body {
+  padding: 14px;
+}
+
+/* Sunken 90s inward-shadow inset wells */
+.sunken-90s {
+  background: var(--win-inset-bg);
+  border: 2px solid #000000;
+  box-shadow: var(--bevel-in);
+}
+
+/* ==========================================================================
+   RETRO BANNERS, EMPTY STATES & LINK BUTTONS
+   ========================================================================== */
 
 .banner {
-  border-radius: 8px;
-  padding: 12px 16px;
-  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  border: 2px solid #000000;
+  box-shadow: var(--bevel-in);
+  font-family: var(--font-body);
+}
+
+.banner__gif {
+  width: 68px;
+  height: 68px;
+  object-fit: cover;
+  border: 2px ridge var(--neon-pink);
+  flex-shrink: 0;
+  background: #000000;
+}
+
+.banner__content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.banner__tag {
+  font-family: var(--font-pixel-ui);
+  font-size: 11px;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
 }
 
 .banner--warn {
   background: var(--warn-bg);
   color: var(--warn);
+  border-color: var(--neon-yellow);
 }
 
 .banner--danger {
   background: var(--danger-bg);
-  color: var(--danger);
+  color: #ffd1dc;
+  border-color: var(--neon-red);
+}
+
+.banner--danger .banner__tag {
+  color: var(--neon-yellow);
 }
 
 .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
   text-align: center;
-  opacity: 0.7;
-  padding: 40px 0;
+  padding: 28px 16px;
+  background: var(--win-inset-bg);
+  border: 2px dashed var(--neon-pink);
+  box-shadow: var(--bevel-in);
+  color: var(--neon-cyan);
+}
+
+.empty-state__gif {
+  width: 128px;
+  height: 128px;
+  object-fit: cover;
+  border: 3px ridge var(--neon-cyan);
 }
 
 .link-button {
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--accent);
-  font-size: 13px;
-  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #32125c;
+  color: var(--neon-cyan);
+  border: 2px solid #000000;
+  box-shadow: var(--btn-flat-out);
+  padding: 4px 10px;
+  font-family: var(--font-pixel-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
   cursor: pointer;
   text-decoration: none;
 }
 
 .link-button:hover {
-  text-decoration: underline;
+  background: #4e1c8c;
+  color: var(--neon-yellow);
+}
+
+.link-button:active {
+  box-shadow: var(--btn-flat-in);
+  transform: translate(1px, 1px);
+}
+
+/* Keyframes */
+@keyframes sparkleFlash {
+  0%,
+  100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes rainbowText {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes blink90s {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes eqBounce {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes floatSparkle {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -180%) scale(0.35) rotate(140deg);
+  }
 }

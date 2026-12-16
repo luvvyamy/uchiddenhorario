@@ -1,52 +1,111 @@
+/* ==========================================================================
+   TOKENS.CSS -- Late-90s Neocities x Nightcore x Konosuba Palette & Fonts
+   Periodt bestie, zero corporate dark-mode minimalism allowed in this house.
+   ========================================================================== */
+
 :root {
-  --text: #4a4552;
-  --text-h: #16141a;
-  --bg: #faf9fc;
-  --card-bg: #fff;
-  --border: #e5e4e7;
-  --accent: #7c3aed;
-  --accent-bg: rgba(124, 58, 237, 0.08);
-  --accent-border: rgba(124, 58, 237, 0.35);
-  --pink: #ff8fc7;
-  --pink-hover: #ff6bb5;
-  --pink-text: #ff5fa8;
-  --ok: #16a34a;
-  --ok-bg: rgba(22, 163, 74, 0.1);
-  --warn: #d97706;
-  --warn-bg: rgba(217, 119, 6, 0.1);
-  --danger: #dc2626;
-  --danger-bg: rgba(220, 38, 38, 0.1);
-  --shadow: rgba(20, 10, 40, 0.06) 0 4px 16px -4px;
+  /* Core Nightcore / GeoCities Palette */
+  --bg-space: #070014;
+  --bg-tile: url('/gifs/90s-bg-stars-neon.gif');
 
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+  /* Classic Win98 / Neocities Window Surfaces */
+  --win-bg: #1b0a33;
+  --win-bg-alt: #250f47;
+  --win-surface: #d4cce6;
+  --win-surface-dark: #140529;
+  --win-inset-bg: #0c021c;
+  --win-border-light: #ffffff;
+  --win-border-mid: #ff99f0;
+  --win-border-shadow: #6e35a8;
+  --win-border-dark: #000000;
 
-  font: 16px/150% var(--sans);
-  color-scheme: light dark;
+  /* Neon Nightcore Accents */
+  --neon-pink: #ff2ae0;
+  --neon-pink-soft: #ff8ef0;
+  --neon-cyan: #00f5ff;
+  --neon-lime: #39ff14;
+  --neon-yellow: #fff01f;
+  --neon-orange: #ff6a00;
+  --neon-purple: #a855ff;
+  --neon-red: #ff2a55;
+
+  /* Text Tokens */
+  --text: #f3e8ff;
+  --text-h: #ffffff;
+  --text-muted: #d6b8ff;
+  --text-ink: #120024;
+
+  /* Semantic Status Colors */
+  --ok: #39ff14;
+  --ok-bg: #082e12;
+  --warn: #fff01f;
+  --warn-bg: #3b2a00;
+  --danger: #ff4d79;
+  --danger-bg: #3b0416;
+
+  /* Flat 90s Bevel Shadows -- ZERO blurry modern drop-shadows, pure crisp pixel edges */
+  --bevel-out:
+    inset 2px 2px 0 #ffffff,
+    inset -2px -2px 0 #5b2c91,
+    inset 4px 4px 0 #f2c6ff,
+    inset -4px -4px 0 #260a47;
+
+  --bevel-in:
+    inset 2px 2px 0 #000000,
+    inset 4px 4px 0 #55238c,
+    inset -2px -2px 0 #ffffff,
+    inset -4px -4px 0 #d9a8ff;
+
+  --btn-flat-out:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.92),
+    inset -2px -2px 0 rgba(20, 0, 45, 0.85),
+    inset -3px -3px 0 rgba(88, 28, 135, 0.75),
+    2px 2px 0 #000000;
+
+  --btn-flat-in:
+    inset 3px 3px 0 #000000,
+    inset 5px 5px 0 rgba(60, 0, 100, 0.85),
+    inset -2px -2px 0 rgba(255, 255, 255, 0.75);
+
+  /* THE MOST 90s INTERNET FONTS EVER */
+  --font-pixel-head: 'Press Start 2P', 'Silkscreen', monospace;
+  --font-pixel-ui: 'Silkscreen', 'DotGothic16', monospace;
+  --font-crt: 'VT323', 'Courier New', monospace;
+  --font-anime-90s: 'DotGothic16', 'MS PGothic', 'Comic Sans MS', sans-serif;
+  --font-comic-90s: 'Comic Sans MS', 'Comic Neue', 'Chalkboard SE', cursive;
+  --font-netscape-90s: 'Times New Roman', Times, serif;
+
+  /* Active body font -- swappable live via data-font-mode on root */
+  --font-body: var(--font-anime-90s);
+
+  font: 15px/1.45 var(--font-body);
+  color-scheme: dark;
   color: var(--text);
-  background: var(--bg);
-  -webkit-font-smoothing: antialiased;
+  background-color: var(--bg-space);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #b7b3c2;
-    --text-h: #f3f1f7;
-    --bg: #131217;
-    --card-bg: #1b1a21;
-    --border: #2e2c37;
-    --accent: #c4a3ff;
-    --accent-bg: rgba(196, 163, 255, 0.12);
-    --accent-border: rgba(196, 163, 255, 0.35);
-    --pink: #ff8fc7;
-    --pink-hover: #ff6bb5;
-    --pink-text: #ffa8d6;
-    --ok: #4ade80;
-    --ok-bg: rgba(74, 222, 128, 0.12);
-    --warn: #fbbf24;
-    --warn-bg: rgba(251, 191, 36, 0.12);
-    --danger: #f87171;
-    --danger-bg: rgba(248, 113, 113, 0.12);
-    --shadow: rgba(0, 0, 0, 0.4) 0 4px 16px -4px;
-  }
+/* Live 90s Font Switcher Modes */
+[data-font-mode='dotgothic'] {
+  --font-body: var(--font-anime-90s);
+}
+
+[data-font-mode='comicsans'] {
+  --font-body: var(--font-comic-90s);
+}
+
+[data-font-mode='times96'] {
+  --font-body: var(--font-netscape-90s);
+}
+
+/* Live 90s Starfield Tile Modes */
+[data-bg-mode='neon'] {
+  --bg-tile: url('/gifs/90s-bg-stars-neon.gif');
+}
+
+[data-bg-mode='purple'] {
+  --bg-tile: url('/gifs/90s-bg-stars-purple.gif');
+}
+
+[data-bg-mode='classic'] {
+  --bg-tile: url('/gifs/90s-bg-stars-classic.gif');
 }

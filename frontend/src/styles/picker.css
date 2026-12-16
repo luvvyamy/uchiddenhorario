@@ -1,39 +1,52 @@
+/* ==========================================================================
+   PICKER.CSS -- Win98 Dialog Modal for Picking Weekly Schedule Blocks
+   ========================================================================== */
+
 .picker-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(20, 10, 30, 0.45);
+  background: rgba(8, 0, 22, 0.78);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 20px;
-  z-index: 100;
+  z-index: 200;
 }
 
 .picker {
-  background: var(--card-bg);
-  border-radius: 16px;
-  padding: 24px;
-  max-width: 460px;
+  background: var(--win-bg);
+  border: 2px solid #000000;
+  border-radius: 0;
+  max-width: 500px;
   width: 100%;
-  max-height: 80vh;
+  max-height: 82vh;
   overflow-y: auto;
-  box-shadow: var(--shadow);
+  box-shadow:
+    inset 2px 2px 0 #ff9df5,
+    inset -2px -2px 0 #4f1d82,
+    6px 6px 0 #000000;
+}
+
+.picker__body {
+  padding: 16px;
 }
 
 .picker h3 {
-  font-size: 17px;
+  font-family: var(--font-pixel-ui);
+  font-size: 14px;
+  color: var(--neon-yellow);
   margin-bottom: 8px;
 }
 
 .picker__hint {
   font-size: 13px;
-  opacity: 0.75;
-  margin: 0 0 16px;
+  color: var(--text-muted);
+  margin: 0 0 14px;
 }
 
 .picker__list {
   list-style: none;
-  margin: 0 0 20px;
+  margin: 0 0 18px;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -41,9 +54,9 @@
 }
 
 .picker__item {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  background: #0d0221;
+  border: 2px solid #000000;
+  box-shadow: var(--bevel-in);
   padding: 8px 12px;
 }
 
@@ -53,11 +66,19 @@
   gap: 10px;
   font-size: 13px;
   cursor: pointer;
+  color: #ffffff;
+}
+
+.picker__item input[type='checkbox'] {
+  accent-color: var(--neon-pink);
+  width: 16px;
+  height: 16px;
 }
 
 .picker__item-type {
-  font-weight: 700;
-  color: var(--pink-text);
+  font-family: var(--font-pixel-ui);
+  font-size: 11px;
+  color: var(--neon-cyan);
   min-width: 110px;
 }
 
@@ -65,4 +86,5 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 10px;
 }

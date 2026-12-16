@@ -66,13 +66,33 @@ export function HorarioGrid({ entries, onRemove, onColorChange }) {
   }
 
   if (entries.length === 0) {
-    return <p className="horario-empty">Todavía no has agregado ningún curso a tu horario ✨</p>;
+    return (
+      <div className="horario-empty">
+        <img
+          src="/gifs/konosuba-kazuma-dance.gif"
+          alt="Kazuma dancing while horario is empty"
+          className="horario-empty__gif"
+        />
+        <p>★ Todavía no has agregado ningún curso a tu horario ✨ ¡Busca un ramo y hazlo explotar! ★</p>
+      </div>
+    );
   }
 
   return (
     <div className="horario">
+      {conflicts.size > 0 && (
+        <div className="horario-conflict-alert" role="status">
+          <img src="/gifs/konosuba-darkness-happy.gif" alt="Darkness enjoying schedule conflicts" />
+          <div>
+            <strong>⚠ CHOQUE DE HORARIO DETECTADO!! ⚠</strong>
+            <br />
+            Tienes bloques superpuestos (marcados con rayas rojas). Darkness está sospechosamente feliz con esto...
+          </div>
+        </div>
+      )}
+
       <div className="horario-grid">
-        <div className="horario-grid__corner" />
+        <div className="horario-grid__corner">HRS</div>
         {GRID_DAY_COLUMNS.map((day) => (
           <div key={day.key} className="horario-grid__day-label">
             {day.short}
@@ -97,7 +117,7 @@ export function HorarioGrid({ entries, onRemove, onColorChange }) {
             className="horario-grid__column"
             style={{
               height: `${GRID_HEIGHT_PX}px`,
-              backgroundImage: `repeating-linear-gradient(to bottom, var(--border) 0, var(--border) 1px, transparent 1px, transparent ${
+              backgroundImage: `repeating-linear-gradient(to bottom, rgba(168, 85, 255, 0.35) 0, rgba(168, 85, 255, 0.35) 1px, transparent 1px, transparent ${
                 60 * PX_PER_MIN
               }px)`,
             }}
@@ -142,7 +162,7 @@ export function HorarioGrid({ entries, onRemove, onColorChange }) {
               className="link-button horario-legend__remove"
               onClick={() => handleRemove(entry.nrc)}
             >
-              quitar
+              ✖ quitar
             </button>
           </li>
         ))}

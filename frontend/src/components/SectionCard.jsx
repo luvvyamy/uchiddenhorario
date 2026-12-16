@@ -7,6 +7,7 @@ function SeatBadge({ seatsAvailable, maximumEnrollment }) {
   const isFull = seatsAvailable <= 0;
   return (
     <span className={`seat-badge ${isFull ? 'seat-badge--full' : 'seat-badge--open'}`}>
+      {isFull ? '✖ ' : '★ '}
       {seatsAvailable}/{maximumEnrollment} cupos
     </span>
   );
@@ -34,7 +35,7 @@ export function SectionCard({ section, isAdded, onAddToHorario }) {
       <header className="section-card__header">
         <div>
           <h3>
-            {section.subjectCourse} &middot; Sección {section.section}
+            ✦ {section.subjectCourse} &middot; Sección {section.section}
           </h3>
           <p className="section-card__title">{section.title}</p>
         </div>
@@ -46,10 +47,16 @@ export function SectionCard({ section, isAdded, onAddToHorario }) {
             onClick={() => setPickerOpen(true)}
             disabled={isAdded}
           >
-            {isAdded ? '✓ en tu horario' : '+ agregar a mi horario'}
+            {isAdded ? '✓ EN TU HORARIO' : '★ + AGREGAR A MI HORARIO'}
           </button>
         </div>
       </header>
+
+      <img
+        src="/gifs/90s-divider-rainbow-thin.gif"
+        alt=""
+        className="section-card__divider"
+      />
 
       <dl className="section-card__meta">
         <div>
@@ -72,7 +79,7 @@ export function SectionCard({ section, isAdded, onAddToHorario }) {
 
       {section.instructors.length > 0 && (
         <p className="section-card__instructors">
-          {section.instructors.map((instructor) => instructor.name).join(', ')}
+          ★ Prof: {section.instructors.map((instructor) => instructor.name).join(', ')}
         </p>
       )}
 

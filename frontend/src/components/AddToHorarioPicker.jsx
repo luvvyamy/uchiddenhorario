@@ -35,34 +35,43 @@ export function AddToHorarioPicker({ section, onClose, onConfirm }) {
         aria-labelledby="picker-title"
         onClick={(event) => event.stopPropagation()}
       >
-        <h3 id="picker-title">
-          ¿Qué horarios agregar de {section.subjectCourse} · Sec {section.section}?
-        </h3>
-        <p className="picker__hint">
-          Destildamos lo que parecen ser interrogaciones/exámenes (fechas puntuales), pero revisa tú misma, no somos infalibles ✨
-        </p>
-        <ul className="picker__list">
-          {section.meetings.map((meeting, idx) => {
-            const timeRange = formatTimeRange(meeting.beginTime, meeting.endTime);
-            return (
-              <li key={idx} className="picker__item">
-                <label>
-                  <input type="checkbox" checked={Boolean(checked[idx])} onChange={() => toggle(idx)} />
-                  <span className="picker__item-type">{meeting.typeDescription}</span>
-                  {meeting.days.length > 0 && <span>{shortDays(meeting.days)}</span>}
-                  {timeRange && <span>{timeRange}</span>}
-                </label>
-              </li>
-            );
-          })}
-        </ul>
-        <div className="picker__actions">
-          <button type="button" className="link-button" onClick={onClose}>
-            cancelar
-          </button>
-          <button type="button" className="add-to-horario-btn" onClick={handleConfirm}>
-            agregar a mi horario
-          </button>
+        <div className="win98-window__titlebar">
+          <span className="win98-window__title">★ AGREGAR_RAMO.EXE -- {section.subjectCourse}</span>
+          <span className="win98-window__controls" aria-hidden="true">
+            <span className="win98-window__ctrl-btn">×</span>
+          </span>
+        </div>
+
+        <div className="picker__body">
+          <h3 id="picker-title">
+            ¿Qué horarios agregar de {section.subjectCourse} · Sec {section.section}?
+          </h3>
+          <p className="picker__hint">
+            Destildamos lo que parecen ser interrogaciones/exámenes (fechas puntuales), pero revisa tú misma, no somos infalibles ✨
+          </p>
+          <ul className="picker__list">
+            {section.meetings.map((meeting, idx) => {
+              const timeRange = formatTimeRange(meeting.beginTime, meeting.endTime);
+              return (
+                <li key={idx} className="picker__item">
+                  <label>
+                    <input type="checkbox" checked={Boolean(checked[idx])} onChange={() => toggle(idx)} />
+                    <span className="picker__item-type">{meeting.typeDescription}</span>
+                    {meeting.days.length > 0 && <span>{shortDays(meeting.days)}</span>}
+                    {timeRange && <span>{timeRange}</span>}
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="picker__actions">
+            <button type="button" className="link-button" onClick={onClose}>
+              ✖ cancelar
+            </button>
+            <button type="button" className="add-to-horario-btn" onClick={handleConfirm}>
+              ★ agregar a mi horario
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -31,8 +31,8 @@ export function SearchForm({
           </option>
         ))}
       </select>
-      <button type="submit" disabled={isLoading}>
-        {isLoading ? 'Buscando…' : 'Buscar'}
+      <button type="submit" className="btn-90s btn-90s--pink" disabled={isLoading}>
+        {isLoading ? '★ BUSCANDO… ★' : '★ BUSCAR ★'}
       </button>
     </form>
   );
