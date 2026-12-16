@@ -113,6 +113,14 @@ jobs:
           # the deploy key can only run deploy.sh on the VPS: the "command" is just the tag, the token goes in on stdin
           printf '%s\n' "$TOKEN" | ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "hiddenhorario@$HOST" "$TAG"
       - name: is she alive
+        env:
+          HOST: ${{ secrets.VPS_HOST }}
         run: |
-          for i in $(seq 20); do curl -fs https://hiddenhorario.luvvyamy.com/api/health && exit 0; sleep 3; done
+          # straight to the VPS (skips Cloudflare, which side-eyes datacenter IPs) but still through Caddy + the real cert
+          for i in $(seq 20); do
+            code="$(curl -s -o /tmp/health -w '%{http_code}' --resolve "hiddenhorario.luvvyamy.com:443:$HOST" https://hiddenhorario.luvvyamy.com/api/health || true)"
+            echo "try $i: $code"
+            [ "$code" = 200 ] && grep -q '"ok":true' /tmp/health && exit 0
+            sleep 3
+          done
           exit 1
