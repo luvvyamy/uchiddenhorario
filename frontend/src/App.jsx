@@ -3,14 +3,13 @@ import { DEFAULT_TERM } from './lib/terms';
 import { useSession } from './hooks/useSession';
 import { useHorario } from './hooks/useHorario';
 import { useCourseSearch } from './hooks/useCourseSearch';
+import { useVisitCounter } from './hooks/useVisitCounter';
 import { SearchForm } from './components/SearchForm';
 import { AdvancedFilters } from './components/AdvancedFilters';
 import { SectionCard } from './components/SectionCard';
 import { HorarioGrid } from './components/HorarioGrid';
 import { NeocitiesSidebar } from './components/NeocitiesSidebar';
 import { SparkleTrail } from './components/SparkleTrail';
-
-const HIT_COUNTER_KEY = 'uchiddenhorario:neocities_hits';
 
 const FONT_MODES = [
   { id: 'dotgothic', label: 'DotGothic98' },
@@ -32,17 +31,6 @@ const FOOTER_GIFS = [
   { src: '/gifs/konosuba-explosion-stars.gif', label: 'EXPLOSION!!' },
 ];
 
-function loadAndBumpHitCounter() {
-  try {
-    const saved = Number.parseInt(window.localStorage.getItem(HIT_COUNTER_KEY) || '4268', 10);
-    const next = Number.isFinite(saved) ? saved + 1 : 4269;
-    window.localStorage.setItem(HIT_COUNTER_KEY, String(next));
-    return String(next).padStart(6, '0');
-  } catch {
-    return '004269';
-  }
-}
-
 function App() {
   const [subjectCourse, setSubjectCourse] = useState('');
   const [term, setTerm] = useState(DEFAULT_TERM);
@@ -52,11 +40,11 @@ function App() {
   const [fontMode, setFontMode] = useState('dotgothic');
   const [bgMode, setBgMode] = useState('neon');
   const [sparklesOn, setSparklesOn] = useState(true);
-  const [hitCount] = useState(() => loadAndBumpHitCounter());
 
   const session = useSession();
   const horario = useHorario();
   const courseSearch = useCourseSearch(session.runWithSession);
+  const visits = useVisitCounter();
 
   const sessionReady = Boolean(session.token);
 
@@ -187,9 +175,18 @@ function App() {
             >
               ✨ SPARKLES: {sparklesOn ? 'ON' : 'OFF'}
             </button>
-            <div className="hit-counter" title="Contador oficial de visitas Neocities">
-              <span className="hit-counter__label">HITS</span>
-              <span>{hitCount}</span>
+            <div
+              className="hit-counter"
+              title={
+                visits.status === 'live'
+                  ? 'Contador global en vivo de visitas Neocities'
+                  : 'Contador global (servidor sin conexión)'
+              }
+            >
+              <span className="hit-counter__label">
+                {visits.status === 'live' ? '● HITS' : 'HITS'}
+              </span>
+              <span>{visits.formatted}</span>
             </div>
           </div>
         </div>

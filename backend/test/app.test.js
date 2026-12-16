@@ -24,7 +24,7 @@ test('Express app serves /api/health, /api/session, auth guards, and /api/search
     },
   };
 
-  const config = { ...loadConfig({}), sessionSweepIntervalMs: 0 };
+  const config = { ...loadConfig({}), sessionSweepIntervalMs: 0, visitsFilePath: null };
   const { app, sessionStore } = createApp(config, { ucClient: mockUcClient });
   const server = await new Promise((resolve) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));
@@ -37,6 +37,18 @@ test('Express app serves /api/health, /api/session, auth guards, and /api/search
     const healthRes = await fetch(`${base}/api/health`);
     assert.equal(healthRes.status, 200);
     assert.deepEqual(await healthRes.json(), { ok: true });
+
+    const visitsStartRes = await fetch(`${base}/api/visits`);
+    assert.equal(visitsStartRes.status, 200);
+    assert.deepEqual(await visitsStartRes.json(), { count: 0 });
+
+    const visitHitRes = await fetch(`${base}/api/visits`, { method: 'POST' });
+    assert.equal(visitHitRes.status, 200);
+    assert.deepEqual(await visitHitRes.json(), { count: 1 });
+
+    const visitsAfterRes = await fetch(`${base}/api/visits`);
+    assert.equal(visitsAfterRes.status, 200);
+    assert.deepEqual(await visitsAfterRes.json(), { count: 1 });
 
     const unauthRes = await fetch(`${base}/api/search?term=202720`);
     assert.equal(unauthRes.status, 401);

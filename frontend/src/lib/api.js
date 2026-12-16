@@ -34,6 +34,18 @@ export async function createAnonymousSession({ signal } = {}) {
   return res.json();
 }
 
+export async function recordVisit({ signal } = {}) {
+  const res = await fetch(`${API_BASE}/api/visits`, {
+    method: 'POST',
+    signal,
+  });
+
+  if (!res.ok) {
+    throw new Error(`Visit counter failed (${res.status})`);
+  }
+  return res.json();
+}
+
 function authedGet(path, token, signal) {
   return fetch(`${API_BASE}${path}`, {
     headers: { Authorization: `Bearer ${token}` },

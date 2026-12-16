@@ -17,12 +17,29 @@ function requireTermParam(req, res) {
   return term;
 }
 
-export function createApiRouter({ sessionStore, requireSession, ucClient }) {
+export function createApiRouter({ sessionStore, requireSession, ucClient, visitStore }) {
   const router = Router();
 
   router.get('/health', (_req, res) => {
     res.json({ ok: true });
   });
+
+  // Public 1998 Neocities global hit counter -- works even if Banner UC is taking a nap.
+  router.get(
+    '/visits',
+    asyncRoute(async (_req, res) => {
+      const count = await visitStore.getCount();
+      res.json({ count });
+    })
+  );
+
+  router.post(
+    '/visits',
+    asyncRoute(async (_req, res) => {
+      const count = await visitStore.increment();
+      res.json({ count });
+    })
+  );
 
   const handleCreateSession = asyncRoute(async (_req, res) => {
     const ucSession = await ucClient.createAnonymousUcSession();

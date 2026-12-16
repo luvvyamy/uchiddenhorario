@@ -1,3 +1,5 @@
+import path from 'node:path';
+
 // Central config bestie -- all knobs in ONE slay spot instead of scattered magic numbers.
 const HOUR_MS = 60 * 60 * 1000;
 const MINUTE_MS = 60 * 1000;
@@ -18,5 +20,8 @@ export function loadConfig(env = process.env) {
     maxSessions: 500,
     lookupCacheTtlMs: 6 * HOUR_MS,
     upstreamTimeoutMs: 15_000,
+    visitsFilePath: env.VISITS_FILE
+      ? path.resolve(env.VISITS_FILE)
+      : path.resolve(process.cwd(), 'data', 'visits.json'),
   };
 }
