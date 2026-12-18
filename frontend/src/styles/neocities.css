@@ -642,6 +642,17 @@
 /* ---- PRIVACIDAD.TXT: a real notepad page, white paper and all ---- */
 .privacy-notice {
   margin-top: 14px;
+  text-align: center;
+}
+
+.privacy-notice__window {
+  margin-top: 10px;
+  text-align: left;
+}
+
+/* .win98-window sets its own display, which would beat the hidden attribute */
+.privacy-notice__window[hidden] {
+  display: none;
 }
 
 .privacy-notice__paper {
@@ -660,14 +671,6 @@
 
 .privacy-notice__paper strong {
   color: #8a0072;
-}
-
-.privacy-notice__paper summary {
-  width: fit-content;
-  margin-top: 8px;
-  color: #0000c8;
-  text-decoration: underline;
-  cursor: pointer;
 }
 
 .privacy-notice__paper ul {
