@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import { createSessionStore } from './sessionStore.js';
 import { createVisitStore } from './visitStore.js';
+import { createStatsStore } from './statsStore.js';
 import { createUcClient } from './uc/client.js';
 import { createRequireSession } from './middleware/requireSession.js';
 import { errorHandler } from './middleware/errorHandler.js';
@@ -30,6 +31,12 @@ export function createApp(config, deps = {}) {
       filePath: config.visitsFilePath ?? null,
     });
 
+  const statsStore =
+    deps.statsStore ??
+    createStatsStore({
+      filePath: config.statsFilePath ?? null,
+    });
+
   const ucClient =
     deps.ucClient ??
     createUcClient({
@@ -45,6 +52,7 @@ export function createApp(config, deps = {}) {
     session: createRateLimiter(limits.session),
     sessionGlobal: createRateLimiter(limits.sessionGlobal),
     visits: createRateLimiter(limits.visits),
+    events: createRateLimiter(limits.events),
   };
   const slowDown = 'Demasiadas solicitudes seguidas, espera un poquito y vuelve a intentar.';
 
@@ -79,6 +87,8 @@ export function createApp(config, deps = {}) {
       requireSession,
       ucClient,
       visitStore,
+      statsStore,
+      eventLimit: rateLimit(limiters.events, { keyFn: clientIp, message: slowDown }),
       sessionLimits: [
         rateLimit(limiters.session, { keyFn: clientIp, message: slowDown }),
         rateLimit(limiters.sessionGlobal, { keyFn: () => 'everyone', message: slowDown }),
@@ -96,5 +106,5 @@ export function createApp(config, deps = {}) {
 
   app.use(errorHandler);
 
-  return { app, sessionStore, visitStore };
+  return { app, sessionStore, visitStore, statsStore };
 }

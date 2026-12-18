@@ -10,6 +10,8 @@ import { SectionCard } from './components/SectionCard';
 import { HorarioGrid } from './components/HorarioGrid';
 import { NeocitiesSidebar } from './components/NeocitiesSidebar';
 import { SparkleTrail } from './components/SparkleTrail';
+import { PrivacyNotice } from './components/PrivacyNotice';
+import { track, trackOnce } from './lib/telemetry';
 
 const FONT_MODES = [
   { id: 'dotgothic', label: 'DotGothic98' },
@@ -55,6 +57,20 @@ function App() {
   useEffect(() => {
     document.documentElement.dataset.bgMode = bgMode;
   }, [bgMode]);
+
+  useEffect(() => {
+    trackOnce(window.matchMedia('(pointer: coarse)').matches ? 'visit_mobile' : 'visit_desktop');
+  }, []);
+
+  function handleAddToHorario(section) {
+    horario.addSection(section);
+    track('horario_add');
+  }
+
+  function handleToggleSparkles() {
+    if (sparklesOn) trackOnce('sparkles_off');
+    setSparklesOn(!sparklesOn);
+  }
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -171,7 +187,7 @@ function App() {
               className={`btn-90s btn-90s--sm ${
                 sparklesOn ? 'btn-90s--yellow btn-90s--pressed' : ''
               }`}
-              onClick={() => setSparklesOn((prev) => !prev)}
+              onClick={handleToggleSparkles}
             >
               ✨ SPARKLES: {sparklesOn ? 'ON' : 'OFF'}
             </button>
@@ -341,7 +357,7 @@ function App() {
                         key={section.nrc}
                         section={section}
                         isAdded={horario.addedNrcs.has(section.nrc)}
-                        onAddToHorario={horario.addSection}
+                        onAddToHorario={handleAddToHorario}
                       />
                     ))}
                   </>
@@ -423,6 +439,8 @@ function App() {
             </div>
           </div>
         </div>
+
+        <PrivacyNotice />
       </footer>
     </div>
   );

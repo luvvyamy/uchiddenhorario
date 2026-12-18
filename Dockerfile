@@ -14,7 +14,8 @@ WORKDIR /app
 ENV NODE_ENV=production \
     PORT=8787 \
     STATIC_DIR=/app/public \
-    VISITS_FILE=/data/visits.json
+    VISITS_FILE=/data/visits.json \
+    STATS_FILE=/data/stats.json
 COPY backend/package.json backend/package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY backend/src ./src

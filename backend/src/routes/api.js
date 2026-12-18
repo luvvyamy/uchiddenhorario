@@ -22,6 +22,8 @@ export function createApiRouter({
   requireSession,
   ucClient,
   visitStore,
+  statsStore,
+  eventLimit,
   sessionLimits = [],
   shouldCountVisit = () => true,
 }) {
@@ -46,6 +48,17 @@ export function createApiRouter({
       // Refresh-spamming (or a curl loop) gets the current count back instead of pumping the counter.
       const count = shouldCountVisit(req) ? await visitStore.increment() : await visitStore.getCount();
       res.json({ count });
+    })
+  );
+
+  // Anonymous daily counters. Nothing reads them back over HTTP: they live in STATS_FILE on the server.
+  router.post(
+    '/events',
+    eventLimit,
+    asyncRoute(async (req, res) => {
+      const counted = await statsStore.record(req.body?.event);
+      if (!counted) return res.status(400).json({ error: 'unknown event' });
+      res.status(204).end();
     })
   );
 

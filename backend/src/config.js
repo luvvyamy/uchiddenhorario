@@ -28,6 +28,8 @@ export function loadConfig(env = process.env) {
       sessionGlobal: { windowMs: MINUTE_MS, max: 120 },
       // one hit-counter bump per IP per window; extra POSTs just get the current count back
       visits: { windowMs: 6 * HOUR_MS, max: 1 },
+      // anonymous telemetry bumps
+      events: { windowMs: 5 * MINUTE_MS, max: 120 },
     },
     sessionTtlMs: 4 * HOUR_MS,
     sessionSweepIntervalMs: 15 * MINUTE_MS,
@@ -37,6 +39,9 @@ export function loadConfig(env = process.env) {
     visitsFilePath: env.VISITS_FILE
       ? path.resolve(env.VISITS_FILE)
       : path.resolve(process.cwd(), 'data', 'visits.json'),
+    statsFilePath: env.STATS_FILE
+      ? path.resolve(env.STATS_FILE)
+      : path.resolve(process.cwd(), 'data', 'stats.json'),
     // Set in the Docker image so Express also serves frontend/dist (unset in dev, Vite does that job).
     staticDir: env.STATIC_DIR ? path.resolve(env.STATIC_DIR) : null,
   };

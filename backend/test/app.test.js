@@ -24,8 +24,8 @@ test('Express app serves /api/health, /api/session, auth guards, and /api/search
     },
   };
 
-  const config = { ...loadConfig({}), sessionSweepIntervalMs: 0, visitsFilePath: null };
-  const { app, sessionStore } = createApp(config, { ucClient: mockUcClient });
+  const config = { ...loadConfig({}), sessionSweepIntervalMs: 0, visitsFilePath: null, statsFilePath: null };
+  const { app, sessionStore, statsStore } = createApp(config, { ucClient: mockUcClient });
   const server = await new Promise((resolve) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));
   });
@@ -49,6 +49,17 @@ test('Express app serves /api/health, /api/session, auth guards, and /api/search
     const visitsAfterRes = await fetch(`${base}/api/visits`);
     assert.equal(visitsAfterRes.status, 200);
     assert.deepEqual(await visitsAfterRes.json(), { count: 1 });
+
+    const sendEvent = (event) =>
+      fetch(`${base}/api/events`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event }),
+      });
+    assert.equal((await sendEvent('song_play')).status, 204);
+    assert.equal((await sendEvent('IIC2133')).status, 400);
+    assert.deepEqual(Object.values(await statsStore.getDays()), [{ song_play: 1 }]);
+    assert.equal((await fetch(`${base}/api/events`)).status, 404);
 
     const unauthRes = await fetch(`${base}/api/search?term=202720`);
     assert.equal(unauthRes.status, 401);
@@ -89,7 +100,7 @@ test('With STATIC_DIR set, the app serves the built frontend + SPA fallback with
   await writeFile(path.join(dir, 'index.html'), '<!doctype html><title>shrine</title>');
   await writeFile(path.join(dir, 'app.js'), 'console.log("slay")');
 
-  const config = { ...loadConfig({ STATIC_DIR: dir }), sessionSweepIntervalMs: 0, visitsFilePath: null };
+  const config = { ...loadConfig({ STATIC_DIR: dir }), sessionSweepIntervalMs: 0, visitsFilePath: null, statsFilePath: null };
   const { app, sessionStore } = createApp(config, { ucClient: {} });
   const server = await new Promise((resolve) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));
@@ -133,7 +144,7 @@ test('Hardening: security headers, no x-powered-by, rate limits, spam-proof visi
   const config = {
     ...base,
     sessionSweepIntervalMs: 0,
-    visitsFilePath: null,
+    visitsFilePath: null, statsFilePath: null,
     rateLimits: {
       ...base.rateLimits,
       session: { windowMs: 60_000, max: 2 },

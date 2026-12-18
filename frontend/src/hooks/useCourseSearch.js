@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { AuthExpiredError, searchCourse } from '../lib/api';
+import { track } from '../lib/telemetry';
 
 export function hasAnyFilter(filters) {
   return Object.values(filters).some((value) =>
@@ -36,9 +37,11 @@ export function useCourseSearch(runWithSession) {
         setSections(result.sections);
         setTotalCount(result.totalCount ?? result.sections.length);
         setStatus('idle');
+        track(result.sections.length > 0 ? 'search_ok' : 'search_empty');
       } catch (err) {
         if (err?.name === 'AbortError') return;
 
+        track('search_error');
         setErrorMessage(err.message);
         setStatus(err instanceof AuthExpiredError ? 'authExpired' : 'error');
         setSections(null);

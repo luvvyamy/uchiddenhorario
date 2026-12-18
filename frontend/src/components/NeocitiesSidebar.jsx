@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { track, trackOnce } from '../lib/telemetry';
 
 // Rotating Axel Town guild cards giving chaotic UC horario energy (100% cancellation-proof!).
 const PARTY_DIVAS = [
@@ -46,6 +47,13 @@ const PARTY_DIVAS = [
 
 const NIGHTCORE_SRC = '/audio/nightcore-2010s-mix.mp3';
 
+// Seconds of song actually heard, so skipping ahead with the slider doesn't count as listening.
+function secondsHeard(audio) {
+  let total = 0;
+  for (let i = 0; i < audio.played.length; i += 1) total += audio.played.end(i) - audio.played.start(i);
+  return total;
+}
+
 function formatTrackTime(seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) return '00:00';
   const total = Math.floor(seconds);
@@ -81,6 +89,7 @@ export function NeocitiesSidebar({ horarioCount }) {
       try {
         await audio.play();
         setIsPlaying(true);
+        trackOnce('song_play');
       } catch {
         setIsPlaying(false);
       }
@@ -104,7 +113,14 @@ export function NeocitiesSidebar({ horarioCount }) {
     setCurrentTime(nextSec);
   }
 
+  function handleTimeUpdate(event) {
+    const audio = event.currentTarget;
+    setCurrentTime(audio.currentTime);
+    if (secondsHeard(audio) >= 30) trackOnce('song_30s');
+  }
+
   function cycleDiva() {
+    track('next_gif');
     setDivaIndex((prev) => (prev + 1) % PARTY_DIVAS.length);
   }
 
@@ -168,7 +184,7 @@ export function NeocitiesSidebar({ horarioCount }) {
             loop
             preload="metadata"
             onLoadedMetadata={(event) => setDuration(event.currentTarget.duration || 0)}
-            onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
+            onTimeUpdate={handleTimeUpdate}
             onEnded={() => setIsPlaying(false)}
           />
 
