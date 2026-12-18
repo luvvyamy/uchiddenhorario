@@ -10,8 +10,8 @@ export function PrivacyNotice() {
       <div className="win98-window__body">
         <div className="privacy-notice__paper">
           <p>
-            <strong>Versión corta:</strong> sin cuentas, sin cookies publicitarias y sin vender tus datos. Hay unos
-            contadores anónimos para saber qué partes de la página se usan.
+            <strong>Versión corta:</strong> sin cuentas, sin cookies publicitarias y sin vender tus datos. Hay logs
+            normales de servidor, como en cualquier página, y unos contadores anónimos.
           </p>
           <details>
             <summary>Leer el pergamino completo</summary>
